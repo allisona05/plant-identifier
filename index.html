@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Интерактивный определитель растений на основе базы знаний Protégé">
+  <title>Определитель растений</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Prata&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="На главную">
+      <span class="brand-mark" aria-hidden="true">⌁</span>
+      <span>Определитель растений</span>
+    </a>
+    <nav aria-label="Основная навигация">
+      <a href="#catalog">Каталог</a>
+      <a href="#identify">Определить</a>
+      <a href="#knowledge">О базе</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">База знаний Protégé · учебный проект</p>
+        <h1>Узнайте растение<br><em>по его признакам</em></h1>
+        <p class="hero-lead">Сравните жизненную форму, листья, плоды и среду обитания с карточками из онтологии. Сайт использует те же данные, что и ваша база знаний.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#identify">Начать определение</a>
+          <a class="button ghost" href="#catalog">Открыть каталог</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <svg viewBox="0 0 360 450" role="img">
+          <path class="stem" d="M183 424C190 333 176 252 185 157C188 118 201 78 224 34"/>
+          <path class="branch" d="M184 302C147 277 117 244 94 207"/>
+          <path class="branch" d="M183 254C220 230 248 202 268 168"/>
+          <path class="branch" d="M185 178C151 155 130 127 119 93"/>
+          <ellipse class="leaf leaf-a" cx="82" cy="183" rx="41" ry="19" transform="rotate(40 82 183)"/>
+          <ellipse class="leaf leaf-b" cx="277" cy="145" rx="45" ry="20" transform="rotate(-35 277 145)"/>
+          <ellipse class="leaf leaf-c" cx="105" cy="73" rx="43" ry="19" transform="rotate(50 105 73)"/>
+          <ellipse class="leaf leaf-d" cx="237" cy="52" rx="47" ry="20" transform="rotate(-54 237 52)"/>
+          <ellipse class="leaf leaf-e" cx="141" cy="258" rx="40" ry="18" transform="rotate(26 141 258)"/>
+          <circle class="berry" cx="264" cy="223" r="11"/>
+          <circle class="berry berry-two" cx="286" cy="236" r="9"/>
+          <circle class="berry berry-three" cx="270" cy="247" r="8"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Статистика базы знаний">
+      <div><strong id="plantCount">—</strong><span>растений</span></div>
+      <div><strong id="featureCount">—</strong><span>типов признаков</span></div>
+      <div><strong id="berryCount">—</strong><span>растений с ягодами</span></div>
+      <div><strong>OWL</strong><span>формат базы знаний</span></div>
+    </section>
+
+    <section class="section identifier" id="identify">
+      <div class="section-heading">
+        <p class="eyebrow">Интерактивный поиск</p>
+        <h2>Что вы видите?</h2>
+        <p>Выберите известные признаки. Чем больше совпадений, тем точнее результат.</p>
+      </div>
+      <form class="identifier-panel" id="identifierForm">
+        <label>
+          <span>Жизненная форма</span>
+          <select id="lifeFormSelect">
+            <option value="">Не знаю</option>
+            <option value="дерев">Дерево</option>
+            <option value="кустар">Кустарник</option>
+            <option value="трав">Травянистое растение</option>
+            <option value="водн">Водное растение</option>
+          </select>
+        </label>
+        <label>
+          <span>Расположение листьев</span>
+          <select id="arrangementSelect"><option value="">Не знаю</option></select>
+        </label>
+        <label>
+          <span>Тип плода</span>
+          <select id="fruitSelect"><option value="">Не знаю</option></select>
+        </label>
+        <label>
+          <span>Цвет плода или ягоды</span>
+          <select id="fruitColorSelect"><option value="">Не знаю</option></select>
+        </label>
+        <label>
+          <span>Среда обитания содержит</span>
+          <input id="habitatInput" type="text" placeholder="например: лес, луг, берег">
+        </label>
+        <button class="button primary" type="submit">Подобрать растения</button>
+      </form>
+      <div class="match-summary" id="matchSummary" hidden></div>
+      <div class="match-grid" id="matchGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="section catalog-section" id="catalog">
+      <div class="section-heading row-heading">
+        <div>
+          <p class="eyebrow">Каталог онтологии</p>
+          <h2>Все растения</h2>
+        </div>
+        <p id="visibleCount"></p>
+      </div>
+      <div class="toolbar">
+        <label class="search-box">
+          <span class="sr-only">Поиск по каталогу</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="searchInput" type="search" placeholder="Поиск по названию или признаку">
+        </label>
+        <div class="filter-pills" id="filterPills" role="group" aria-label="Фильтр по форме">
+          <button class="pill active" data-filter="all" type="button">Все</button>
+          <button class="pill" data-filter="дерев" type="button">Деревья</button>
+          <button class="pill" data-filter="кустар" type="button">Кустарники</button>
+          <button class="pill" data-filter="трав" type="button">Травянистые</button>
+          <button class="pill" data-filter="ягод" type="button">С ягодами</button>
+        </div>
+      </div>
+      <div class="plant-grid" id="plantGrid" aria-live="polite"></div>
+      <button class="button ghost load-more" id="loadMore" type="button">Показать ещё</button>
+    </section>
+
+    <section class="section knowledge" id="knowledge">
+      <div class="knowledge-card">
+        <div>
+          <p class="eyebrow">Как устроен проект</p>
+          <h2>От онтологии к понятному интерфейсу</h2>
+        </div>
+        <p>В Protégé растения представлены как экземпляры класса <strong>«Растение»</strong>. Каждое связано с карточкой класса <strong>«Признак растения»</strong>, где хранятся жизненная форма, листья, плод, почва, освещённость и другие свойства. Сайт читает эти данные и превращает их в поиск, фильтры и карточки.</p>
+        <div class="schema" aria-label="Структура базы знаний">
+          <span>Растение</span><i>имеет признак</i><span>Признак растения</span><i>содержит</i><span>Значения свойств</span>
+        </div>
+        <div class="code-note">
+          <strong>Источник данных</strong>
+          <code>outputs/opredelitel-rasteniy.ttl</code>
+          <p>Python-скрипт <code>scripts/build_data.py</code> разбирает Turtle/OWL, связывает каждый экземпляр растения с его карточкой признаков через <code>hasFeature</code> и создаёт данные для сайта. <code>app.py</code> запускает локальный сервер и API поиска. Поэтому каталог повторяет содержимое Protégé и обновляется повторным запуском сборки.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Учебная база знаний «Определитель растений»</p>
+    <p>Данные синхронизированы с Protégé</p>
+  </footer>
+
+  <dialog id="plantDialog">
+    <button class="dialog-close" id="dialogClose" type="button" aria-label="Закрыть">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
